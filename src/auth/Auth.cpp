@@ -33,6 +33,16 @@ void CAuth::submitInput(const std::string& input) {
     g_pHyprlock->clearPasswordBuffer();
 }
 
+void CAuth::wake() {
+    for (const auto& i : m_vImpls) {
+        i->wake();
+    }
+}
+
+bool CAuth::wantsUserInput() {
+    return std::ranges::any_of(m_vImpls, [](const auto& i) { return i->wantsUserInput(); });
+}
+
 bool CAuth::checkWaiting() {
     return std::ranges::any_of(m_vImpls, [](const auto& i) { return i->checkWaiting(); });
 }

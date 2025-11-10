@@ -18,6 +18,8 @@ class IAuthImplementation {
     virtual eAuthImplementations       getImplType()                         = 0;
     virtual void                       init()                                = 0;
     virtual void                       handleInput(const std::string& input) = 0;
+    virtual void                       wake()                                = 0;
+    virtual bool                       wantsUserInput()                      = 0;
     virtual bool                       checkWaiting()                        = 0;
     virtual std::optional<std::string> getLastFailText()                     = 0;
     virtual std::optional<std::string> getLastPrompt()                       = 0;
@@ -33,6 +35,8 @@ class CAuth {
     void                       start();
 
     void                       submitInput(const std::string& input);
+    void                       wake();
+    bool                       wantsUserInput();
     bool                       checkWaiting();
 
     const std::string&         getCurrentFailText();

@@ -183,6 +183,7 @@ bool CPasswordInputField::draw(const SRenderData& data) {
 
     passwordLength = g_pHyprlock->getPasswordBufferDisplayLen();
     checkWaiting   = g_pAuth->checkWaiting();
+    const bool wantsInput = g_pAuth->wantsUserInput();
     displayFail    = g_pAuth->m_bDisplayFailText;
 
     updateFade();
@@ -210,7 +211,7 @@ bool CPasswordInputField::draw(const SRenderData& data) {
     CHyprColor fontCol = colorState.font;
     fontCol.a *= fade.a->value() * data.opacity;
 
-    if (outThick > 0) {
+    if (outThick > 0 && wantsInput) {
         const auto OUTERROUND = roundingForBorderBox(outerBox, rounding, outThick);
         g_pRenderer->renderBorder(outerBox, colorState.outer->value(), outThick, OUTERROUND, fade.a->value() * data.opacity);
 
@@ -230,10 +231,12 @@ bool CPasswordInputField::draw(const SRenderData& data) {
         }
     }
 
-    const int ROUND = roundingForBox(inputFieldBox, rounding);
-    g_pRenderer->renderRect(inputFieldBox, innerCol, ROUND);
+    if (wantsInput) {
+        const int ROUND = roundingForBox(inputFieldBox, rounding);
+        g_pRenderer->renderRect(inputFieldBox, innerCol, ROUND);
+    }
 
-    if (!hiddenInputState.enabled) {
+    if (!hiddenInputState.enabled && wantsInput) {
         const int RECTPASSSIZE = std::nearbyint(inputFieldBox.h * dots.size * 0.5f) * 2.f;
         Vector2D  passSize{RECTPASSSIZE, RECTPASSSIZE};
         int       passSpacing = std::floor(passSize.x * dots.spacing);
@@ -299,7 +302,7 @@ bool CPasswordInputField::draw(const SRenderData& data) {
         }
     }
 
-    if (passwordLength == 0 && !checkWaiting && placeholder.resourceID > 0) {
+    if (passwordLength == 0 && placeholder.resourceID > 0 && (checkWaiting || wantsInput)) {
         ASP<CTexture> currAsset = nullptr;
 
         if (!placeholder.asset)

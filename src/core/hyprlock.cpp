@@ -18,6 +18,7 @@
 #include <cassert>
 #include <cstring>
 #include <xf86drm.h>
+#include <fstream>
 #include <algorithm>
 #include <sdbus-c++/sdbus-c++.h>
 #include <hyprutils/os/Process.hpp>
@@ -578,6 +579,9 @@ void CHyprlock::onKey(uint32_t key, bool down) {
         }
     }
 
+    if (down)
+        g_pAuth->wake();
+
     if (g_pAuth->checkWaiting()) {
         renderAllOutputs();
         return;
@@ -655,6 +659,8 @@ void CHyprlock::onClick(uint32_t button, bool down, const Vector2D& pos) {
 
     if (!m_focusedOutput.lock())
         return;
+
+    g_pAuth->wake();
 
     // TODO: add the UNLIKELY marco from Hyprland
     if (!m_focusedOutput->m_sessionLockSurface)
@@ -753,7 +759,6 @@ void CHyprlock::releaseSessionLock() {
     }
 
     if (!m_bLocked) {
-        // Would be a protocol error to allow this
         Debug::log(ERR, "Trying to unlock the session, but never recieved the locked event!");
         return;
     }
